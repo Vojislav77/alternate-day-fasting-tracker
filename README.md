@@ -31,6 +31,15 @@ There is nothing to install or build.
 2. Double-click `index.html` — it opens directly in any modern browser.
 3. (Optional) Host it for free on GitHub Pages, Netlify, Vercel, or any static file server.
 
+## Linux AppImage
+
+For Linux users who prefer a native-feeling desktop app, a packaged **AppImage** is available in the GitHub Releases page:
+
+- **`FastingTracker-1.0.0.AppImage`** — a self-contained desktop build. It wraps the same `index.html` in a lightweight Electron shell, so it runs fully offline with no server or browser needed.
+- **Run it** by double-clicking the file (KDE/GNOME) or `./FastingTracker-1.0.0.AppImage` in a terminal. On KDE Plasma the window is automatically associated with its desktop entry (`~/.local/share/applications/alternate-day-fasting-tracker.desktop`), so it gets a proper taskbar/Alt-Tab icon and a launcher in the app menu. If the icon doesn't appear, refresh the menu cache with `kbuildsycoca6`.
+- **Data** is saved in Electron's user-data directory (`~/.config/Alternate Day Fasting Tracker`) rather than the browser, but otherwise behaves exactly like the browser version — export/import still works the same.
+- **Troubleshooting** — if it won't run, install FUSE support with `sudo dnf install fuse-libs`, or launch with `./FastingTracker-1.0.0.AppImage --appimage-extract-and-run`.
+
 ## Usage
 
 1. **Goal Settings** — set your start weight, target weight, and height.
@@ -42,9 +51,10 @@ There is nothing to install or build.
 
 ```
 .
-├── index.html      # The entire app (HTML, CSS, JavaScript)
-├── chart.min.js    # Vendored Chart.js 3.9.1 (MIT licensed)
-└── favicon.svg     # App icon
+├── index.html                       # The entire app (HTML, CSS, JavaScript)
+├── chart.min.js                     # Vendored Chart.js 3.9.1 (MIT licensed)
+├── favicon.svg / favicon.png        # App icons
+└── FastingTracker-1.0.0.AppImage    # Linux desktop build (Electron wrapper; also on Releases)
 ```
 
 ## Data & Privacy

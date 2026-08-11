@@ -1,6 +1,6 @@
-## Alternate-Day Fasting Tracker
+# Alternate-Day Fasting Tracker
 
-A simple, fast, and private web application to track Alternate-Day Fasting (ADF) sessions. Log start and end times, record your weight, monitor BMI automatically, and watch your progress with interactive charts.
+A lightweight, privacy-first web app for tracking alternate-day fasting sessions (designed with **40+ hour fasts** in mind), plus weight and BMI monitoring — all in a single self-contained `index.html`.
 
 <img width="1440" height="816" alt="adfts" src="https://github.com/user-attachments/assets/0d05adb1-281f-471e-8b5e-d2808e5c7935" />
 
@@ -13,115 +13,51 @@ This project is a single HTML file — open it in any modern browser and start t
 
 ## Features
 
-    Progress Overview: Live cards for Start Weight, Target Weight, Current Weight, and percentage progress toward goal
-    Goal Settings: Configure start weight, target weight, and height (meters) for accurate BMI calculation
-    Session Logging: Add fasting sessions with custom date and time pickers (dd/mm/yyyy format)
-    Automatic Calculations:
-        Duration in hours
-        BMI = weight / height²
-        Day of week
-    Data Table: Sortable log of all sessions with delete option
-    Interactive Charts: Built with Chart.js
-        Weight over time
-        BMI over time
-        Fasting duration per session
-    Data Management:
-        Export all data to JSON
-        Import from previous export
-        Clear all data with confirmation
-    Persistence: Automatic save to localStorage, including collapsed section states
-    Responsive UI: Clean gradient design, works on desktop and mobile
-    Privacy First: No server, no tracking, no external database
-
-## Demo
-
-    Download index.html and favicon.png (or favicon.svg)
-    Double-click index.html to open in Chrome, Firefox, Edge, or Safari
-    Start logging
+- **Log fasting sessions** with custom calendar + 24h time pickers (or type manually — dates and times auto-format as you type)
+- **40h+ fasting support** — durations are computed from real start/end datetimes, so multi-day fasts (24h, 40h, 48h) are calculated correctly
+- **Weight & BMI tracking** — BMI is recomputed automatically whenever your height changes
+- **Progress overview** — start weight, target weight, current weight, and % progress toward your goal
+- **Interactive charts** — weight, BMI, and fasting duration trends (Chart.js), with date + time labels so consecutive sessions never overlap
+- **Collapsible sections** — remember their open/closed state between visits
+- **Data persistence** — everything is saved locally in your browser (`localStorage`); no accounts, no server, no tracking
+- **Export / Import** — back up or move your data as JSON, with format versioning so future changes are detected
+- **Works fully offline** — Chart.js is bundled locally
 
 ## Getting Started
 
-Option 1: Run locally
+There is nothing to install or build.
 
-bash
+1. Download this repository (or just the `index.html` and `chart.min.js` files).
+2. Double-click `index.html` — it opens directly in any modern browser.
+3. (Optional) Host it for free on GitHub Pages, Netlify, Vercel, or any static file server.
 
-    git clone https://github.com/yourusername/adf-tracker.git
-    cd adf-tracker
-    open index.html
+## Usage
 
-Option 2: Host on GitHub Pages
-
-    Push index.html to your repository
-    Go to Settings > Pages
-    Select branch main and folder /root
-    Your app will be live at https://yourusername.github.io/adf-tracker/
-
-No build step or dependencies required. Chart.js is loaded via CDN.
-
-## How to Use
-
-    Set your goals: Enter Start Weight, Target Weight, and Height, then click "Update Settings"
-    Log a session: Enter Date Start, Time Start, Date End, Time End, and your weight, then click "Add Session"
-    Review: The table shows duration and BMI automatically
-    Visualize: Scroll to Progress Charts to see trends
-    Backup: Use "Export Data" regularly to download a JSON backup
-
-## Data Storage
-
-    All data is stored in localStorage under the key fastingTrackerData
-    Data never leaves your device
-    Clearing browser data will delete your logs — use Export to backup
-
-## File format for export:
-
-    {
-      "sessions": [
-        {
-          "id": 1710000000000,
-          "dateStart": "15/06/2026",
-          "timeStart": "20:00",
-          "dateEnd": "16/06/2026",
-          "timeEnd": "20:00",
-          "day": "Monday",
-          "duration": 24,
-          "weight": 78.5,
-          "bmi": "25.6"
-        }
-      ],
-      "startWeight": 80,
-      "targetWeight": 70,
-      "height": 1.75,
-      "exportedAt": "2026-06-17T..."
-    }
-
-## Tech Stack
-
-    HTML5, CSS3, Vanilla JavaScript
-    Chart.js 3.9.1 (via CDN)
-    No frameworks, no build tools
+1. **Goal Settings** — set your start weight, target weight, and height.
+2. **Log Fasting Session** — pick start and end dates/times and enter your weight at the end of the fast. Click **Add Session**.
+3. **Fasting Sessions Log** — review, export, import, or delete your sessions.
+4. **Progress Charts** — track your weight, BMI, and fasting duration over time.
 
 ## File Structure
 
-    /
-    ├── index.html          # Complete application
-    ├── favicon.png         # App icon (blue-purple gradient)
-    ├── favicon.svg         # Optional SVG icon reference
-    └── README.md
+```
+.
+├── index.html      # The entire app (HTML, CSS, JavaScript)
+├── chart.min.js    # Vendored Chart.js 3.9.1 (MIT licensed)
+└── favicon.svg     # App icon
+```
 
-## Customization
+## Data & Privacy
 
-    Change default values: edit startWeight, targetWeight, and height variables at the top of the script (lines ∼585-587)
-    Change colors: modify the gradient #667eea to #764ba2 in the CSS
-    Change units: the app currently uses kg and meters
+- All data stays **on your device** in the browser's `localStorage`.
+- Use **Export Data** to save a JSON backup (the file is timestamped and includes a format `version` field).
+- Use **Import Data** to restore or transfer data between devices/browsers.
+- Clearing browser site data or using the **Clear All** button deletes everything permanently.
 
-## Browser Compatibility
+## Development Notes
 
-Tested on latest Chrome, Firefox, Safari, Edge. Requires JavaScript enabled.
+The app validates input on entry (sensible weight ranges, end time must be after start time) and escapes all imported data before rendering to keep it safe from malformed files. Both inline script blocks are plain ES6 — no build step required.
 
 ## License
 
-MIT License — free to use, modify, and distribute.
-
-## Disclaimer
-
-This app is for personal tracking purposes only. It does not provide medical advice. Consult a healthcare professional before starting any fasting regimen.
+MIT

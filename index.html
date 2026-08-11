@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Alternate-Day Fasting Tracker</title>
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <script src="chart.min.js"></script>
     <style>
         * {
             margin: 0;
@@ -588,10 +588,12 @@
         let chartInstances = {};
 
         const STORAGE_KEY = 'fastingTrackerData';
+        const DATA_VERSION = 1;
 
         // ===== LOCALSTORAGE =====
         function saveToStorage() {
             const data = {
+                version: DATA_VERSION,
                 sessions,
                 startWeight,
                 targetWeight,
@@ -631,6 +633,7 @@
         // ===== EXPORT / IMPORT =====
         function exportData() {
             const data = {
+                version: DATA_VERSION,
                 sessions,
                 startWeight,
                 targetWeight,
@@ -659,12 +662,17 @@
                     if (data.startWeight !== undefined) startWeight = data.startWeight;
                     if (data.targetWeight !== undefined) targetWeight = data.targetWeight;
                     if (data.height !== undefined) height = data.height;
+                    sortSessions();
                     saveToStorage();
                     updateSettingsInputs();
                     renderTable();
                     updateCharts();
                     updateStats();
-                    alert('Data imported successfully!');
+                    if (data.version !== undefined && data.version !== DATA_VERSION) {
+                        alert('Imported file has version ' + data.version + ' (current: ' + DATA_VERSION + '). Data was imported, but please make sure it matches the expected format.');
+                    } else {
+                        alert('Data imported successfully!');
+                    }
                 } catch (err) {
                     alert('Invalid file format. Please select a valid JSON export file.');
                 }
@@ -702,9 +710,17 @@
         function calculateDuration(dateStart, timeStart, dateEnd, timeEnd) {
             const start = new Date(dateStart + 'T' + timeStart + ':00');
             const end = new Date(dateEnd + 'T' + timeEnd + ':00');
-            let duration = (end - start) / (1000 * 60 * 60);
-            if (duration < 0) duration += 24;
+            if (isNaN(start.getTime()) || isNaN(end.getTime())) return null;
+            const duration = (end - start) / (1000 * 60 * 60);
+            if (duration < 0) return null;
             return parseFloat(duration.toFixed(1));
+        }
+
+        function sortSessions() {
+            sessions.sort((a, b) =>
+                new Date(parseDateDMY(a.dateStart) + 'T' + a.timeStart) -
+                new Date(parseDateDMY(b.dateStart) + 'T' + b.timeStart)
+            );
         }
 
         function getDayName(dateStr) {
@@ -738,7 +754,16 @@
                 return;
             }
 
+            if (!(weight > 0) || weight > 500) {
+                alert('Please enter a valid weight (0 - 500 kg)');
+                return;
+            }
+
             const duration = calculateDuration(dateStartISO, timeStart, dateEndISO, timeEnd);
+            if (duration === null) {
+                alert('End date/time must be after start date/time');
+                return;
+            }
             const bmi = calculateBMI(weight);
             const day = getDayName(dateStartISO);
 
@@ -754,7 +779,7 @@
                 bmi
             });
 
-            sessions.sort((a, b) => new Date(parseDateDMY(a.dateStart) + 'T' + a.timeStart) - new Date(parseDateDMY(b.dateStart) + 'T' + b.timeStart));
+            sortSessions();
 
             document.getElementById('dateStart').value = '';
             document.getElementById('timeStart').value = '';
@@ -768,12 +793,24 @@
             updateStats();
         }
 
-        function deleteSession(id) {
-            sessions = sessions.filter(s => s.id !== id);
+        function deleteSession(index) {
+            sessions.splice(index, 1);
             saveToStorage();
             renderTable();
             updateCharts();
             updateStats();
+        }
+
+        function escapeHtml(value) {
+            return String(value).replace(/[&<>"']/g, function(ch) {
+                return {
+                    '&': '&amp;',
+                    '<': '&lt;',
+                    '>': '&gt;',
+                    '"': '&quot;',
+                    "'": '&#39;'
+                }[ch];
+            });
         }
 
         function renderTable() {
@@ -784,17 +821,17 @@
                 return;
             }
 
-            tbody.innerHTML = sessions.map(s => `
+            tbody.innerHTML = sessions.map((s, index) => `
                 <tr>
-                    <td>${s.dateStart}</td>
-                    <td>${s.day}</td>
-                    <td>${s.timeStart}</td>
-                    <td>${s.dateEnd}</td>
-                    <td>${s.timeEnd}</td>
-                    <td>${s.duration}</td>
-                    <td><strong>${s.weight}</strong></td>
-                    <td><strong>${s.bmi}</strong></td>
-                    <td><button class="delete-btn" onclick="deleteSession(${s.id})">Delete</button></td>
+                    <td>${escapeHtml(s.dateStart)}</td>
+                    <td>${escapeHtml(s.day)}</td>
+                    <td>${escapeHtml(s.timeStart)}</td>
+                    <td>${escapeHtml(s.dateEnd)}</td>
+                    <td>${escapeHtml(s.timeEnd)}</td>
+                    <td>${escapeHtml(s.duration)}</td>
+                    <td><strong>${escapeHtml(s.weight)}</strong></td>
+                    <td><strong>${escapeHtml(s.bmi)}</strong></td>
+                    <td><button class="delete-btn" onclick="deleteSession(${index})">Delete</button></td>
                 </tr>
             `).join('');
         }
@@ -806,9 +843,14 @@
             if (sessions.length > 0) {
                 const current = sessions[sessions.length - 1].weight;
                 document.getElementById('currentWeightDisplay').textContent = current;
-                
-                const progress = ((startWeight - current) / (startWeight - targetWeight) * 100).toFixed(1);
-                document.getElementById('progressDisplay').textContent = Math.max(0, Math.min(100, progress)) + '%';
+
+                const totalLoss = startWeight - targetWeight;
+                if (totalLoss === 0 || !isFinite(totalLoss)) {
+                    document.getElementById('progressDisplay').textContent = '--%';
+                } else {
+                    const progress = ((startWeight - current) / totalLoss * 100);
+                    document.getElementById('progressDisplay').textContent = Math.max(0, Math.min(100, progress)).toFixed(1) + '%';
+                }
             }
         }
 
@@ -819,15 +861,25 @@
         }
 
         function updateSettings() {
-            startWeight = parseFloat(document.getElementById('startWeight').value);
-            targetWeight = parseFloat(document.getElementById('targetWeight').value);
-            height = parseFloat(document.getElementById('height').value);
+            const newStartWeight = parseFloat(document.getElementById('startWeight').value);
+            const newTargetWeight = parseFloat(document.getElementById('targetWeight').value);
+            const newHeight = parseFloat(document.getElementById('height').value);
+
+            if (!(newStartWeight > 0) || !(newTargetWeight > 0) || !(newHeight > 0) || !(newHeight <= 3)) {
+                alert('Please enter valid start weight, target weight (kg) and height (1 - 3 m)');
+                return;
+            }
+
+            startWeight = newStartWeight;
+            targetWeight = newTargetWeight;
+            height = newHeight;
 
             sessions.forEach(s => {
                 s.bmi = calculateBMI(s.weight);
             });
 
             saveToStorage();
+            updateSettingsInputs();
             renderTable();
             updateCharts();
             updateStats();
@@ -844,7 +896,7 @@
 
             document.getElementById('noCharts').style.display = 'none';
 
-            const labels = sessions.map(s => s.dateStart);
+            const labels = sessions.map(s => s.dateStart + ' ' + s.timeStart);
             const weights = sessions.map(s => s.weight);
             const bmis = sessions.map(s => parseFloat(s.bmi));
             const durations = sessions.map(s => s.duration);
@@ -853,7 +905,17 @@
                 font: { size: 12 },
                 responsive: true,
                 maintainAspectRatio: true,
-                plugins: { legend: { display: true } }
+                plugins: { legend: { display: true } },
+                scales: {
+                    x: {
+                        ticks: {
+                            maxRotation: 45,
+                            autoSkip: true,
+                            maxTicksLimit: 12,
+                            font: { size: 10 }
+                        }
+                    }
+                }
             };
 
             if (chartInstances.weight) chartInstances.weight.destroy();
@@ -872,7 +934,7 @@
                             fill: true
                         }]
                     },
-                    options: { ...chartConfig, scales: { y: { beginAtZero: false } } }
+                    options: { ...chartConfig, scales: { ...chartConfig.scales, y: { beginAtZero: false } } }
                 });
             }
 
@@ -892,7 +954,7 @@
                             fill: true
                         }]
                     },
-                    options: { ...chartConfig, scales: { y: { beginAtZero: false } } }
+                    options: { ...chartConfig, scales: { ...chartConfig.scales, y: { beginAtZero: false } } }
                 });
             }
 
@@ -911,13 +973,10 @@
                             borderWidth: 2
                         }]
                     },
-                    options: { ...chartConfig, scales: { y: { beginAtZero: true } } }
+                    options: { ...chartConfig, scales: { ...chartConfig.scales, y: { beginAtZero: true } } }
                 });
             }
         }
-
-        document.getElementById('startWeight').addEventListener('change', updateStats);
-        document.getElementById('targetWeight').addEventListener('change', updateStats);
 
         // ===== INIT =====
         const loaded = loadFromStorage();
@@ -1123,7 +1182,7 @@
         });
 
         function formatDateInput(input) {
-            let val = input.value.replace(/\\D/g, '');
+            let val = input.value.replace(/\D/g, '');
             if (val.length >= 4) {
                 val = val.slice(0,2) + '/' + val.slice(2,4) + '/' + val.slice(4,8);
             } else if (val.length >= 2) {
@@ -1140,7 +1199,7 @@
         });
 
         function formatTimeInput(input) {
-            let val = input.value.replace(/\\D/g, '');
+            let val = input.value.replace(/\D/g, '');
             if (val.length >= 2) {
                 val = val.slice(0,2) + ':' + val.slice(2,4);
             }

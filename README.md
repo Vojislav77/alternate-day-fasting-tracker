@@ -60,6 +60,12 @@ The resulting `release/ADF-Tracker-Portable.exe` can be copied anywhere or uploa
 
 ## Running as a Web App
 
+### Live Demo
+
+[Click here to try ADF Tracker live](https://vojislav77.github.io/alternate-day-fasting-tracker/)
+
+### Local Web Build
+
 You can also run or deploy the web frontend on its own:
 
 ```bash

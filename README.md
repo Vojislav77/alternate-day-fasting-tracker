@@ -1,73 +1,88 @@
 # Alternate-Day Fasting Tracker
 
-A lightweight, privacy-first web app for tracking alternate-day fasting sessions (designed with **40+ hour fasts** in mind), plus weight and BMI monitoring — all in a single self-contained `index.html`.
+A modern, privacy-first **Alternate-Day Fasting (40h+), Weight & BMI Tracker** with a clean Windows 11 Fluent desktop look. Runs as a standalone portable Windows `.exe` (no installation required), a local web app, or the previous Linux AppImage release.
 
-<img width="1440" height="816" alt="adfts" src="https://github.com/user-attachments/assets/0d05adb1-281f-471e-8b5e-d2808e5c7935" />
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Electron](https://img.shields.io/badge/Desktop-Windows%2011%20Portable-11785b.svg)](electron-builder.json)
+[![React + TypeScript](https://img.shields.io/badge/React-TypeScript-c27803.svg)](package.json)
 
-This project is a single HTML file — open it in any modern browser and start tracking immediately. All data is saved locally in your browser.
+## Screenshots
 
+### Light Mode (Default)
 
-<img width="1408" height="911" alt="adft1" src="https://github.com/user-attachments/assets/1b9fd840-5cfe-4446-9fad-3387a38ad556" />
-<img width="1409" height="826" alt="adft2" src="https://github.com/user-attachments/assets/71f4206f-3e5b-41a9-82dc-d5653fd44556" />
+![ADF Tracker Light Mode](docs/screenshot-light.png)
 
+### Dark Mode
+
+![ADF Tracker Dark Mode](docs/screenshot-dark.png)
+
+### Analytics & Trends
+
+![ADF Tracker Analytics](docs/screenshot-analytics.png)
 
 ## Features
 
-- **Log fasting sessions** with custom calendar + 24h time pickers (or type manually — dates and times auto-format as you type)
-- **40h+ fasting support** — durations are computed from real start/end datetimes, so multi-day fasts (24h, 40h, 48h) are calculated correctly
-- **Weight & BMI tracking** — BMI is recomputed automatically whenever your height changes
-- **Progress overview** — start weight, target weight, current weight, and % progress toward your goal
-- **Interactive charts** — weight, BMI, and fasting duration trends (Chart.js), with date + time labels so consecutive sessions never overlap
-- **Collapsible sections** — remember their open/closed state between visits
-- **Data persistence** — everything is saved locally in your browser (`localStorage`); no accounts, no server, no tracking
-- **Export / Import** — back up or move your data as JSON, with format versioning so future changes are detected
-- **Works fully offline** — Chart.js is bundled locally
+- **Windows 11 Fluent Desktop Look** – NavigationView sidebar layout, warm-neutral Mica surfaces, botanical emerald and amber accents, custom thin scrollbars, crisp modern app icon, and instant **Light / Dark** mode toggle.
+- **40h+ Alternate-Day Fasting Focus** – Durations are computed from real start and end datetimes so multi-day fasts (36h, 40h, 44h, 48h+) are always calculated accurately, with one-click `+36h`, `+40h`, `+44h`, and `+48h` end-time presets.
+- **Custom Calendar & 24h Time Pickers** – Pick dates and times visually or type directly with automatic `dd/mm/yyyy` and `HH:MM` formatting, plus a live duration and projected BMI preview before saving.
+- **Goal Progress & BMI Tracking** – Track start weight, target weight, current weight, percentage progress toward your goal, and automatic BMI recalculation whenever height changes.
+- **Interactive Analytics (Chart.js)** – Theme-aware Weight Trajectory (with target weight reference line), BMI progression, and Fasting Duration bar chart highlighting 40h+ milestones.
+- **Searchable Sessions Log** – Filter by all sessions or 40h+ fasts, search by date/day/note, delete individual entries, or back up your history.
+- **100% Private & Backwards-Compatible** – All data stays strictly local (`localStorage` key `fastingTrackerData`, format `version: 1`). JSON export/import uses native Windows Save/Open dialogs in the desktop app and remains fully compatible with v1 browser and Linux AppImage backups.
 
-## Getting Started
+## Downloads (GitHub Releases)
 
-There is nothing to install or build.
+### Windows 11 Portable `.exe` (v2.0.0 — Latest)
 
-1. Download this repository (or just the `index.html` and `chart.min.js` files).
-2. Double-click `index.html` — it opens directly in any modern browser.
-3. (Optional) Host it for free on GitHub Pages, Netlify, Vercel, or any static file server.
+Download **`ADF-Tracker-Portable.exe`** from the [GitHub Releases](https://github.com/Vojislav77/alternate-day-fasting-tracker/releases) page:
 
-## Linux AppImage
+- **No installation required** — double-click `ADF-Tracker-Portable.exe` to run immediately with the embedded modern app icon.
+- **100% offline & private** — all sessions, goals, and theme settings stay local on your PC.
+- **v1 backup compatible** — import existing JSON exports from the v1 web app or Linux AppImage via **Goals and data → Import JSON**.
 
-For Linux users who prefer a native-feeling desktop app, a packaged **AppImage** is available in the GitHub Releases page:
+### Running Locally from Source (Windows)
 
-- **`FastingTracker-1.0.0.AppImage`** — a self-contained desktop build. It wraps the same `index.html` in a lightweight Electron shell, so it runs fully offline with no server or browser needed.
-- **Run it** by double-clicking the file (KDE/GNOME) or `./FastingTracker-1.0.0.AppImage` in a terminal. On KDE Plasma the window is automatically associated with its desktop entry (`~/.local/share/applications/alternate-day-fasting-tracker.desktop`), so it gets a proper taskbar/Alt-Tab icon and a launcher in the app menu. If the icon doesn't appear, refresh the menu cache with `kbuildsycoca6`.
-- **Data** is saved in Electron's user-data directory (`~/.config/Alternate Day Fasting Tracker`) rather than the browser, but otherwise behaves exactly like the browser version — export/import still works the same.
-- **Troubleshooting** — if it won't run, install FUSE support with `sudo dnf install fuse-libs`, or launch with `./FastingTracker-1.0.0.AppImage --appimage-extract-and-run`.
+1. Double-click **`Start ADF Tracker.bat`** in this folder (automatically launches `release/ADF-Tracker-Portable.exe` if built, or starts Electron locally), or run:
+   ```bash
+   npm start
+   ```
 
-## Usage
+## Building the Standalone Portable `.exe`
 
-1. **Goal Settings** — set your start weight, target weight, and height.
-2. **Log Fasting Session** — pick start and end dates/times and enter your weight at the end of the fast. Click **Add Session**.
-3. **Fasting Sessions Log** — review, export, import, or delete your sessions.
-4. **Progress Charts** — track your weight, BMI, and fasting duration over time.
+To package the app into a single standalone Windows executable (`release/ADF-Tracker-Portable.exe`) with the embedded modern icon:
 
-## File Structure
-
-```
-.
-├── index.html                       # The entire app (HTML, CSS, JavaScript)
-├── chart.min.js                     # Vendored Chart.js 3.9.1 (MIT licensed)
-├── favicon.svg / favicon.png        # App icons
-└── FastingTracker-1.0.0.AppImage    # Linux desktop build (Electron wrapper; also on Releases)
+```bash
+npm install
+npm run build:portable
 ```
 
-## Data & Privacy
+The resulting `release/ADF-Tracker-Portable.exe` can be copied anywhere or uploaded to GitHub Releases — no installer needed.
 
-- All data stays **on your device** in the browser's `localStorage`.
-- Use **Export Data** to save a JSON backup (the file is timestamped and includes a format `version` field).
-- Use **Import Data** to restore or transfer data between devices/browsers.
-- Clearing browser site data or using the **Clear All** button deletes everything permanently.
+## Running as a Web App
 
-## Development Notes
+You can also run or deploy the web frontend on its own:
 
-The app validates input on entry (sensible weight ranges, end time must be after start time) and escapes all imported data before rendering to keep it safe from malformed files. Both inline script blocks are plain ES6 — no build step required.
+```bash
+npm install
+npm run dev:vite       # Local dev server at http://localhost:5174
+npm run build:renderer # Production static bundle in dist/
+```
+
+## Previous Release: Linux AppImage (v1.0.0)
+
+For Linux users, the previous self-contained **v1.0.0 AppImage** remains available on the GitHub Releases page:
+
+- **`FastingTracker-1.0.0.AppImage`** — wraps the v1 single-page app in a lightweight Electron shell and runs fully offline.
+- **Run it** by double-clicking the file (KDE/GNOME) or running `./FastingTracker-1.0.0.AppImage` in a terminal.
+- **Data portability** — JSON backups exported from the Linux AppImage (`version: 1`) can be imported directly into v2.0 via **Goals and data → Import JSON**.
+- **Troubleshooting** — if it won't launch on newer distros, install FUSE support (`sudo dnf install fuse-libs`) or run `./FastingTracker-1.0.0.AppImage --appimage-extract-and-run`.
+
+## Tech Stack
+
+- **Desktop**: Electron 35 + `electron-builder` (Windows x64 Portable `.exe`)
+- **Frontend**: React 18, TypeScript, Vite 6, Chart.js 4, Lucide Icons
+- **Storage**: LocalStorage (`fastingTrackerData`, v1-compatible JSON export/import)
 
 ## License
 
-MIT
+This project is licensed under the [MIT License](LICENSE).

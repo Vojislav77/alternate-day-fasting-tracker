@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1ca37c"/>
+      <stop offset="55%" stop-color="#11785b"/>
+      <stop offset="100%" stop-color="#0b4f3d"/>
+    </linearGradient>
+    <linearGradient id="amberArc" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#fcd34d"/>
+    </linearGradient>
+    <linearGradient id="innerGlow" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <!-- Windows 11 Fluent Squircle -->
+  <rect x="24" y="24" width="464" height="464" rx="112" ry="112" fill="url(#bgGrad)"/>
+  <rect x="24" y="24" width="464" height="464" rx="112" ry="112" fill="url(#innerGlow)"/>
+  <rect x="28" y="28" width="456" height="456" rx="108" ry="108" fill="none" stroke="#ffffff" stroke-opacity="0.16" stroke-width="4"/>
+
+  <!-- Subtle base track ring -->
+  <circle cx="256" cy="256" r="138" fill="none" stroke="#ffffff" stroke-opacity="0.16" stroke-width="28"/>
+
+  <!-- Primary Fasting Arc (40h+ extended arc ~235 deg) -->
+  <path d="M 256 118 A 138 138 0 1 1 132 316" fill="none" stroke="#ffffff" stroke-width="32" stroke-linecap="round"/>
+
+  <!-- Secondary Alternate-Day Refeed Arc (warm amber) -->
+  <path d="M 118 242 A 138 138 0 0 1 206 127" fill="none" stroke="url(#amberArc)" stroke-width="32" stroke-linecap="round"/>
+
+  <!-- Minimal center geometric equilibrium bars (ADF 1:1 rhythm) -->
+  <rect x="206" y="220" width="26" height="72" rx="13" fill="#ffffff"/>
+  <rect x="246" y="196" width="26" height="120" rx="13" fill="#fcd34d"/>
+  <rect x="286" y="232" width="26" height="48" rx="13" fill="#ffffff" fill-opacity="0.88"/>
+</svg>
